@@ -389,7 +389,7 @@ wl_connection_consume(struct wl_connection *connection, size_t size)
 }
 
 static void
-build_cmsg(struct wl_ring_buffer *buffer, char *data, size_t *clen)
+build_cmsg(struct wl_ring_buffer *buffer, char *data, int *clen)
 {
 	struct cmsghdr *cmsg;
 	size_t size;
@@ -446,11 +446,13 @@ decode_cmsg(struct wl_ring_buffer *buffer, struct msghdr *msg)
 int
 wl_connection_flush(struct wl_connection *connection)
 {
+#if __HAIKU__
+	abort();
+#endif
 	struct iovec iov[2];
-	struct msghdr msg = {0};
+	struct msghdr msg;
 	char cmsg[CLEN];
-	int len = 0, count;
-	size_t clen;
+	int len = 0, count, clen;
 	size_t tail;
 
 	if (!connection->want_flush)
@@ -489,6 +491,7 @@ wl_connection_flush(struct wl_connection *connection)
 		msg.msg_iovlen = count;
 		msg.msg_control = (clen > 0) ? cmsg : NULL;
 		msg.msg_controllen = clen;
+		msg.msg_flags = 0;
 
 		do {
 			len = sendmsg(connection->fd, &msg,
@@ -1021,12 +1024,10 @@ wl_connection_demarshal(struct wl_connection *connection,
 			}
 
 			if (wl_map_reserve_new(objects, id) < 0) {
-				if (errno == EINVAL) {
-					wl_log("not a valid new object id (%u), "
-					       "message %s(%s)\n", id,
-					       message->name,
-					       message->signature);
-				}
+				wl_log("not a valid new object id (%u), "
+				       "message %s(%s)\n",
+				       id, message->name, message->signature);
+				errno = EINVAL;
 				goto err;
 			}
 
@@ -1430,6 +1431,9 @@ overflow:
 int
 wl_closure_send(struct wl_closure *closure, struct wl_connection *connection)
 {
+	printf("wl_closure_send(), sender_id: %" PRIu32 "\n", closure->sender_id);
+	printf("[WAIT]"); fgetc(stdin);
+
 	int size;
 	uint32_t buffer_size;
 	uint32_t *buffer;

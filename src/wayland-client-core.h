@@ -323,6 +323,13 @@ void
 wl_display_set_max_buffer_size(struct wl_display *display,
                                size_t max_buffer_size);
 
+#ifdef __HAIKU__
+struct wl_closure;
+
+int
+wl_display_enqueue(struct wl_display *display, struct wl_closure *closure);
+#endif
+
 #ifdef  __cplusplus
 }
 #endif
