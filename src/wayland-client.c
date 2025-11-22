@@ -2365,6 +2365,7 @@ wl_display_dispatch_queue(struct wl_display *display,
 			  struct wl_event_queue *queue)
 {
 	int ret;
+	struct timespec *remaining_timeout = NULL;
 
 	ret = wl_display_dispatch_queue_timeout(display, queue, NULL);
 	assert(ret == -1 || ret > 0);
@@ -2375,7 +2376,7 @@ wl_display_dispatch_queue(struct wl_display *display,
 		if (ret != -1 || errno != EAGAIN)
 			break;
 
-		if (wl_display_poll(display, POLLOUT) == -1) {
+		if (wl_display_poll(display, POLLOUT, remaining_timeout) == -1) {
 			wl_display_cancel_read(display);
 			return -1;
 		}
@@ -2388,7 +2389,7 @@ wl_display_dispatch_queue(struct wl_display *display,
 		return -1;
 	}
 
-	if (wl_display_poll(display, POLLIN) == -1) {
+	if (wl_display_poll(display, POLLIN, remaining_timeout) == -1) {
 		wl_display_cancel_read(display);
 		return -1;
 	}
