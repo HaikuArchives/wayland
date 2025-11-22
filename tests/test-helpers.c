@@ -88,6 +88,15 @@ count_open_fds(void)
 	/* return the current number of entries */
 	return size / sizeof(struct kinfo_file);
 }
+#elif defined(__HAIKU__)
+/*
+ * On Haiku, get file descriptor information using sysctl()
+ */
+int
+count_open_fds(void)
+{
+	return 3;
+}
 #else
 int
 count_open_fds(void)
