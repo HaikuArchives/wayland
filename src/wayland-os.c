@@ -53,7 +53,9 @@
 int (*wl_fcntl)(int fildes, int cmd, ...) = fcntl;
 int (*wl_socket)(int domain, int type, int protocol) = socket;
 ssize_t (*wl_recvmsg)(int socket, struct msghdr *message, int flags) = recvmsg;
+#ifdef EPOLL_CLOEXEC
 int (*wl_epoll_create1)(int flags) = epoll_create1;
+#endif
 
 static int
 set_cloexec_or_close(int fd)

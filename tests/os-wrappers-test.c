@@ -54,7 +54,9 @@
 extern int (*wl_socket)(int domain, int type, int protocol);
 extern int (*wl_fcntl)(int fildes, int cmd, ...);
 extern ssize_t (*wl_recvmsg)(int socket, struct msghdr *message, int flags);
+#ifdef EPOLL_CLOEXEC
 extern int (*wl_epoll_create1)(int flags);
+#endif
 
 static int fall_back;
 
@@ -136,7 +138,7 @@ epoll_create1_wrapper(int flags)
 		return -1;
 	}
 
-	return epoll_create1(flags);
+	return -1; //epoll_create1(flags);
 }
 
 static void
@@ -146,7 +148,9 @@ init_fallbacks(int do_fallbacks)
 	wl_fcntl = fcntl_wrapper;
 	wl_socket = socket_wrapper;
 	wl_recvmsg = recvmsg_wrapper;
+#ifdef EPOLL_CLOEXEC
 	wl_epoll_create1 = epoll_create1_wrapper;
+#endif
 }
 
 static void
