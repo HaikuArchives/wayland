@@ -2566,10 +2566,12 @@ wl_signal_emit_mutable(struct wl_signal *signal, void *data)
 WL_EXPORT void
 wl_client_set_max_buffer_size(struct wl_client *client, size_t max_buffer_size)
 {
+#ifndef __HAIKU__
 	if (max_buffer_size < WL_BUFFER_DEFAULT_MAX_SIZE)
 		max_buffer_size = WL_BUFFER_DEFAULT_MAX_SIZE;
 
 	wl_connection_set_max_buffer_size(client->connection, max_buffer_size);
+#endif
 }
 
 /** \cond INTERNAL */
